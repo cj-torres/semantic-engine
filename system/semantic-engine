@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -ISB
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
+sys.path[:0] = [str(root), str(root / "vendor")]
+from semantic_engine.semantic_ingest import main
+raise SystemExit(main())

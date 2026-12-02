@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+if [ "$1" = purge ]; then
+    deb-systemd-helper purge ridulian-index.socket
+    if [ -f /usr/share/debconf/confmodule ]; then
+        . /usr/share/debconf/confmodule
+        db_purge
+    fi
+fi
+if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi

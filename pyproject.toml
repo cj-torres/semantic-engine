@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semantic-engine"
+version = "0.3.0"
+description = "Local document and collection indexing and retrieval using InferenceD"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["inference-client>=0.4.0,<0.5", "tokenizers>=0.20,<1"]
+
+[project.urls]
+Repository = "https://github.com/cj-torres/semantic-engine"
+
+[project.scripts]
+semantic-engine = "semantic_engine.semantic_ingest:main"
+loa-semantic = "semantic_engine.semantic_ingest:compat_main"
+
+[tool.setuptools]
+packages = ["semantic_engine"]
+include-package-data = false

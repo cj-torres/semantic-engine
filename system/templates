@@ -1,0 +1,7 @@
+Template: ridulian-index/data-directory
+Type: string
+Default: /var/lib/ridulian
+Description: System directory for Ridulian indexes
+ Select an unused directory beneath an existing administrator-owned parent,
+ for example /srv/ridulian. Ridulian creates it with service-only access.
+ Existing installations keep the original directory on upgrade.

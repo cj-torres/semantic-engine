@@ -1,0 +1,19 @@
+[Unit]
+Description=Private Qdrant storage for Ridulian directory indexes
+
+[Service]
+Type=exec
+User=ridulian
+Group=ridulian
+UMask=0077
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ExecStart=/usr/bin/python3 -ISB /usr/lib/ridulian-index/system_qdrant.py start
+ExecStartPost=/usr/bin/python3 -ISB /usr/lib/ridulian-index/system_qdrant.py wait
+TimeoutStartSec=45

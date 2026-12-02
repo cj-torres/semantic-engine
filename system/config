@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+. /usr/share/debconf/confmodule
+if [ -f /etc/ridulian/storage-path ]; then
+    db_set ridulian-index/data-directory "$(cat /etc/ridulian/storage-path)"
+else
+    db_input medium ridulian-index/data-directory || true
+    db_go
+fi

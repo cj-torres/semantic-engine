@@ -1,0 +1,11 @@
+Package: ridulian-index
+Version: 0.3.0
+Architecture: amd64
+Section: utils
+Priority: optional
+Maintainer: Ridulian contributors <maintainers@localhost>
+Depends: python3 (>= 3.12), systemd, init-system-helpers, adduser, debconf, libseccomp2, libc6 (>= 2.35), libgcc-s1, libstdc++6
+Recommends: poppler-utils, tesseract-ocr, catdoc
+Description: Directory-scoped semantic index for Ridulian on Linux
+ Uses a private Qdrant instance and the caller's file permissions to serve
+ per-directory searches. Embeddings are provided by the desktop InferenceD.

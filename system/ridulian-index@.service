@@ -1,0 +1,24 @@
+[Unit]
+Description=Ridulian directory search connection
+Requires=ridulian-qdrant.service
+After=ridulian-qdrant.service
+JoinsNamespaceOf=ridulian-qdrant.service
+
+[Service]
+User=ridulian
+Group=ridulian
+UMask=0077
+StandardInput=socket
+StandardOutput=null
+StandardError=journal
+ExecStart=/usr/lib/ridulian-index/directory-service --config /etc/ridulian/index.ini
+PrivateNetwork=yes
+ProtectSystem=strict
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID
+AmbientCapabilities=CAP_SETUID CAP_SETGID
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LimitCORE=0
+RuntimeMaxSec=10min

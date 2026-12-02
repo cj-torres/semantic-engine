@@ -1,0 +1,19 @@
+Qdrant 1.16.3, Qdrant Solutions GmbH and contributors, Apache License 2.0.
+https://github.com/qdrant/qdrant/releases/tag/v1.16.3
+GNU/Linux x86_64 archive SHA-256 62e42e3e0fffd609365363be85b63ec27b215b8e7ac9929cf5736c49af0416ec
+Executable SHA-256 8019db3c315d27fe663d639a6cdc6f60dff2ae903312daea492b159b553ad66f
+
+Hugging Face Tokenizers 0.23.2, Apache License 2.0. The native Python extension and
+distribution SBOM are from the upstream manylinux2014 x86_64 wheel.
+Wheel SHA-256 41c2f84d172449b4dadb9cdc508e3e364076613c35b16e76ecfe47a60d1e3305.
+The Apache 2.0 license text for Qdrant and Tokenizers is in QDRANT-LICENSE.
+https://github.com/huggingface/tokenizers
+
+Harrier OSS v1 0.6B tokenizer, Microsoft, MIT License. Revision
+f9b9dc8d367d443f2479d27aa5d8d2850c0774ee.
+https://huggingface.co/microsoft/harrier-oss-v1-0.6b
+
+The InferenceD client SDK is maintained alongside the Semantic Engine project.
+This release includes inference-client 0.4.2rc6 from commit
+674575226104185f53ca8f9e31e6e844fc70f8e8.
+https://github.com/cj-torres/inferenced/tree/674575226104185f53ca8f9e31e6e844fc70f8e8/packages/inference-client

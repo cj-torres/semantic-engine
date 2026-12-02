@@ -1,0 +1,13 @@
+[Unit]
+Description=Ridulian directory search
+
+[Socket]
+ListenStream=/run/ridulian/index.sock
+Accept=yes
+SocketMode=0666
+DirectoryMode=0755
+MaxConnections=32
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

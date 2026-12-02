@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+[ "$1" = configure ] || exit 0
+. /usr/share/debconf/confmodule
+db_get ridulian-index/data-directory
+data=$RET
+db_stop
+if ! getent passwd ridulian >/dev/null; then
+    adduser --system --group --no-create-home --home /nonexistent --shell /usr/sbin/nologin ridulian
+fi
+/usr/bin/python3 -ISB /usr/lib/ridulian-index/configure_storage.py "$data"
+deb-systemd-helper enable ridulian-index.socket >/dev/null
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    deb-systemd-invoke start ridulian-index.socket >/dev/null
+fi
