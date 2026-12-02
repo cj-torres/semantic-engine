@@ -288,7 +288,7 @@ def _require_same_target(section, url: str, namespace: str):
         raise ValueError("A different Qdrant namespace is in use. Use a separate registration for another namespace.")
 
 
-def setup_personal(config: Path, data_dir=None, binary=None, *, migrate=False):
+def setup_personal(config: Path, data_dir=None, binary=None, *, migrate=False, **model_settings):
     from .personal_qdrant import default_data_dir, ensure_personal_qdrant
     from .qdrant_store import initialize_qdrant
 
@@ -305,6 +305,8 @@ def setup_personal(config: Path, data_dir=None, binary=None, *, migrate=False):
             if not migrate:
                 if data_dir:
                     raise ValueError("An existing database is registered. Use --migrate-collections for SQLite notes, or a separate --config.")
+                if any(value is not None for value in model_settings.values()):
+                    raise ValueError("Use register-db or register-qdrant to change the model on this existing registration.")
                 return {**registration_status(config, database, section), "setup": "existing"}
             if "qdrant" in (collection_backend(section), document_backend(section)):
                 raise ValueError("An external Qdrant registration is in use. Keep it or use a separate --config.")
@@ -320,6 +322,7 @@ def setup_personal(config: Path, data_dir=None, binary=None, *, migrate=False):
         initialize_qdrant(*connection)
         section.update(qdrant_url=url, qdrant_namespace=namespace, qdrant_managed_data=str(location.resolve()),
                        qdrant_api_key_file=str(key))
+        _set_model_settings(section, **model_settings)
         if migrate and collection_backend(section) == "sqlite":
             return {**_migrate_and_select(config, settings, database, connection), "setup": "migrated"}
         if not managed:

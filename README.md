@@ -21,29 +21,42 @@ python -m pip install 'inference-client @ git+https://github.com/cj-torres/infer
 semantic-engine --help
 ```
 
-To use the released wheel, replace the final `.` in the install command with the downloaded wheel's path. Install InferenceD and register a text embedding model before indexing. The engine verifies local tokenizer assets against the model’s registration. If the model specifies a special tokens map, keep it beside the tokenizer file. [InferenceD installation and model recipes](https://github.com/cj-torres/inferenced#readme)
+To use the released wheel, replace the final `.` in the install command with the downloaded wheel's path. Start the local daemon with the InferenceD installation guide, then register an embedding model. [InferenceD installation and model recipes](https://github.com/cj-torres/inferenced#readme)
+
+## Register a model
+
+BGE-small works with the public InferenceD 0.4.2rc6 catalog. Run these commands from the matching **InferenceD checkout**, using the virtual environment where you installed the daemon. The catalog client fetches the pinned model and registers it as `bge-small-en-v1.5`. [Tested InferenceD source](https://github.com/cj-torres/inferenced/tree/674575226104185f53ca8f9e31e6e844fc70f8e8)
+
+```sh
+python -m pip install ./packages/inference-client ./packages/hf-infget
+python -m pip wheel --no-deps -w wheelhouse ./packages/inferenced-recipe-text-embedding
+export HF_HUB_CACHE="${HF_HUB_CACHE:-${HF_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/huggingface}/hub}"
+hf-infget --cache-dir "$HF_HUB_CACHE" install bge-small --wheelhouse "$PWD/wheelhouse"
+```
+
+Semantic Engine uses the model name and verifies the tokenizer in that Hub cache against the registered digest. The public MiniLM recipe also works with an existing compatible registration. InferenceD 0.4.2rc6 rejects a fresh MiniLM catalog registration with `NEEDS_ADAPTER`. We verified fresh MiniLM registration and retrieval on 0.4.2rc3. [Earlier MiniLM-compatible revision](https://github.com/cj-torres/inferenced/tree/7512041f8793cb1556c515306a1e0f30369e8aee)
 
 ## Search your first file
 
-Set `MODEL` to your registered embedding model and `TOKENIZER` to the absolute path of its `tokenizer.json`. This example creates an isolated SQLite index and configuration in a temporary directory.
+Return to the Semantic Engine environment. This example uses BGE-small and creates an isolated SQLite index in a temporary directory.
 
 ```sh
 demo=$(mktemp -d)
 mkdir "$demo/notes"
 printf '%s\n' 'The pressure gauge is calibrated every six months.' > "$demo/notes/lab.md"
 semantic-engine --config "$demo/semantic.ini" register-db "$demo/index.sqlite3" \
-  --model "$MODEL" --tokenizer "$TOKENIZER"
+  --model bge-small-en-v1.5
 semantic-engine --config "$demo/semantic.ini" ingest --folder "$demo/notes" -- "$demo/notes/lab.md"
 semantic-engine --config "$demo/semantic.ini" search --folder "$demo/notes" --limit 3 -- 'How often do we check the gauge?'
 ```
 
-The result contains a passage from `lab.md`, its path and its locator. A document search checks the source before returning indexed text. Add `--socket /absolute/path/to/inference.sock` to the registration command if you use a custom InferenceD socket.
+The result contains a passage from `lab.md`, its path and its locator. A document search checks the source before returning indexed text. For a tokenizer outside the Hub cache, pass `--tokenizer /absolute/path/to/tokenizer.json`. Add `--socket /absolute/path/to/inference.sock` to the registration command if you use a custom InferenceD socket.
 
 ## Desktop storage
 
-For personal notes, `semantic-engine setup-personal` sets up private Qdrant storage under `$XDG_DATA_HOME/semantic-engine/qdrant`, normally `~/.local/share/semantic-engine/qdrant`. It creates the credentials for that account. The standalone CLI needs a local Qdrant 1.16+ binary and OpenSSL for this command. Existing SQLite collections can be migrated and verified before switching. [Personal storage and migration](OPERATIONS.md#desktop-storage)
+For personal notes, `semantic-engine setup-personal --model bge-small-en-v1.5` sets up private Qdrant storage under `$XDG_DATA_HOME/semantic-engine/qdrant`, normally `~/.local/share/semantic-engine/qdrant`. It creates the credentials for that account. The standalone CLI needs a local Qdrant 1.16+ binary and OpenSSL for this command. Existing SQLite collections can be migrated and verified before switching. [Personal storage and migration](OPERATIONS.md#desktop-storage)
 
-For shared directory search, install the `ridulian-index` Debian package on a systemd-based amd64 desktop. It runs its own Qdrant and stores indexes under `/var/lib/ridulian` by default. Each query runs source checks with the requesting user’s file permissions. The file manager extension is available separately. [Service packages](https://github.com/cj-torres/semantic-engine/releases) · [Ridulian](https://github.com/cj-torres/ridulian)
+For shared directory search, install the `ridulian-index` Debian package on a systemd-based amd64 desktop. It runs its own Qdrant and stores indexes under `/var/lib/ridulian` by default. Each query runs source checks with the requesting user’s file permissions. The administrator selects the model and tokenizer in the service configuration. Each desktop account supplies its own InferenceD registration. [Set up BGE-small for Nemo](OPERATIONS.md#use-bge-small-in-files) [Service packages](https://github.com/cj-torres/semantic-engine/releases) · [Ridulian](https://github.com/cj-torres/ridulian)
 
 ## Development
 

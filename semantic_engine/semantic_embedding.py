@@ -62,6 +62,54 @@ def _verified_asset(path, expected):
     return raw
 
 
+def _catalog_text_profile(contract, recipe):
+    """Map the public MiniLM and BGE-small recipe contracts to index settings."""
+    if recipe not in ("minilm-mean.v1", "bge-cls.v1") or contract.get("recipe") != recipe:
+        raise EmbeddingError("Unsupported InferenceD catalog text embedding recipe.")
+    settings = contract["settings"]
+    # These two recipes use the serialized tokenizer as-is and normalize vectors
+    # before returning them. Other catalog workers can change the tokenizer.
+    assets = [entry for entry in contract["processor_assets"] if entry["path"] == "tokenizer.json"]
+    if len(assets) != 1:
+        raise EmbeddingError("Expected exactly one tokenizer.json in the catalog embedding profile.")
+    return {
+        "dimension": settings.get("dimension"),
+        "max_input_tokens": settings.get("max_input_tokens"),
+        "distance": "cosine",
+        "normalization": settings.get("normalization"),
+        "purposes": {
+            "query": {"prefix": settings.get("query_prefix"), "suffix": ""},
+            "document": {"prefix": settings.get("document_prefix", ""), "suffix": ""},
+        },
+        "tokenizer": {"files": {"tokenizer.json": assets[0]["sha256"]}},
+    }
+
+
+def _catalog_token_counts(receipt, purpose, max_tokens):
+    """Read the per-batch, unpadded token counts recorded by the public worker."""
+    counts = []
+    transforms = receipt.get("transformations")
+    if not isinstance(transforms, list):
+        raise EmbeddingError("Inference receipt is missing its tokenization transformations.")
+    for transform in transforms:
+        if not isinstance(transform, dict):
+            raise EmbeddingError("Invalid transformation in inference receipt.")
+        if transform.get("type") != "tokenization":
+            continue
+        tokens = transform.get("tokens")
+        truncated = transform.get("truncated")
+        if (
+            transform.get("purpose") != purpose or transform.get("max_tokens") != max_tokens
+            or not isinstance(tokens, list) or not tokens
+            or not all(type(count) is int and 1 <= count <= max_tokens for count in tokens)
+            or not isinstance(truncated, list) or len(truncated) != len(tokens)
+            or any(value is not False for value in truncated)
+        ):
+            raise EmbeddingError("Inference receipt contains invalid token counts, purpose or truncation.")
+        counts.extend(tokens)
+    return counts
+
+
 class EmbeddingClient:
     """Pin a registered text embedding profile and verify each inference receipt."""
 
@@ -114,6 +162,9 @@ class EmbeddingClient:
         io = description.get("io", {})
         model_id = description.get("model_id")
         vector_space_id = description.get("vector_space_id")
+        self._catalog_profile = contract.get("version") == 2
+        if self._catalog_profile:
+            contract = _catalog_text_profile(contract, description.get("recipe"))
         dimension = contract.get("dimension")
         max_tokens = contract.get("max_input_tokens")
         purposes = contract.get("purposes", {})
@@ -212,13 +263,17 @@ class EmbeddingClient:
             try:
                 self._validate_result(result, model_id=self.profile["model_id"], task="embedding")
                 receipt = result["receipt"]
+                if self._catalog_profile:
+                    tokens_match = _catalog_token_counts(receipt, purpose, self.max_tokens) == counts
+                else:
+                    tokens_match = (
+                        receipt.get("purpose") == purpose and receipt.get("token_counts") == counts
+                        and receipt.get("truncated_tokens") == [0] * len(items)
+                    )
                 if (
                     receipt["vector_space_id"] != self.profile["vector_space_id"]
                     or result["dimension"] != self.profile["dimension"]
-                    or len(result["vectors"]) != len(items)
-                    or receipt.get("purpose") != purpose
-                    or receipt.get("token_counts") != counts
-                    or receipt.get("truncated_tokens") != [0] * len(items)
+                    or len(result["vectors"]) != len(items) or not tokens_match
                 ):
                     raise EmbeddingError("Inference receipt does not match the requested model profile or token counts.")
             finally:

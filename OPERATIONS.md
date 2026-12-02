@@ -15,7 +15,7 @@ tar -xzf .runtime/qdrant.tar.gz -C .runtime/bin qdrant
 curl -fL -o .runtime/models/harrier-0.6b/tokenizer.json https://huggingface.co/microsoft/harrier-oss-v1-0.6b/resolve/f9b9dc8d367d443f2479d27aa5d8d2850c0774ee/tokenizer.json
 echo 'def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a  .runtime/models/harrier-0.6b/tokenizer.json' | sha256sum -c -
 python system/build_package.py
-dpkg-deb --info dist/ridulian-index_0.3.0_amd64.deb
+dpkg-deb --info dist/ridulian-index_0.3.1_amd64.deb
 ```
 
 ## Desktop storage
@@ -28,7 +28,7 @@ dpkg-deb --info dist/ridulian-index_0.3.0_amd64.deb
 Sapho's Linux installer provisions personal storage. To select a private directory manually, pass the path at setup. Omit `--data-dir` to accept the default. Setup generates credentials, starts a local Qdrant on loopback with TLS and creates its collections. Subsequent engine calls restart it on demand after logout or reboot. A standalone wheel also needs a Qdrant 1.16+ executable and OpenSSL. Repeating setup preserves the registered database. An existing SQLite or external registration stays selected until an explicit migration.
 
 ```sh
-semantic-engine setup-personal --data-dir "$HOME/Documents/Sapho index"
+semantic-engine setup-personal --data-dir "$HOME/Documents/Sapho index" --model bge-small-en-v1.5
 ```
 
 Ridulian's Debian installer creates the service account, private key and protected data directory. The Debian configuration question `ridulian-index/data-directory` selects another system location at first install. For unattended installs, preseed an absolute path such as `/srv/ridulian` under an existing administrator-owned parent. Reserve the directory for this service. Data survives package removal and upgrades. Configure this path before indexing. Changing a populated database's location requires an offline move.
@@ -43,6 +43,26 @@ The service authenticates each client through its Unix socket. A worker running 
 /usr/lib/ridulian-index/semantic-engine directory-status --folder "$HOME/Documents"
 /usr/lib/ridulian-index/semantic-engine directory-search --folder "$HOME/Documents" -- "spring planting"
 ```
+
+## Use BGE-small in Files
+
+Register BGE-small in each desktop account’s InferenceD as shown in the README. As an administrator, copy its verified tokenizer out of the installing account’s cache so directory workers from other accounts can read it. [Register a model](README.md#register-a-model)
+
+```sh
+cache="${HF_HUB_CACHE:-${HF_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/huggingface}/hub}"
+snapshot="$cache/models--BAAI--bge-small-en-v1.5/snapshots/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+sudo install -d -m 0755 /usr/local/share/ridulian/bge-small-en-v1.5
+sudo install -m 0644 "$snapshot/tokenizer.json" /usr/local/share/ridulian/bge-small-en-v1.5/tokenizer.json
+```
+
+Set these two values in the existing `[directory]` section of `/etc/ridulian/index.ini`. Keep the existing Qdrant and inference socket settings.
+
+```ini
+model = bge-small-en-v1.5
+tokenizer = /usr/local/share/ridulian/bge-small-en-v1.5/tokenizer.json
+```
+
+The next client connection reads this configuration. In Files, choose **Index this folder** for each directory you want to search with the new model. The system service uses the requesting account’s InferenceD socket and access rights. Personal storage uses its own registration, normally `~/.config/loa-workspace/semantic.ini`.
 
 ## Register other storage
 

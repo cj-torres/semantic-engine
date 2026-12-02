@@ -1,0 +1,140 @@
+{
+  "minilm-mean.v1": {
+    "description": {
+      "contract": {
+        "recipe": "minilm-mean.v1",
+        "settings": {
+          "dimension": 384,
+          "max_input_tokens": 256,
+          "normalization": "l2",
+          "pooling": "mean",
+          "query_prefix": ""
+        },
+        "version": 2,
+        "task": "embedding",
+        "processor_assets": [
+          {
+            "path": "special_tokens_map.json",
+            "sha256": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+            "size": 112
+          },
+          {
+            "path": "tokenizer.json",
+            "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+            "size": 466247
+          }
+        ]
+      },
+      "io": {
+        "inference_method": "infer.submit",
+        "input_modalities": [
+          "text"
+        ],
+        "input_schema": {
+          "properties": {
+            "items": {
+              "maxItems": 32
+            }
+          }
+        }
+      },
+      "task": "embedding",
+      "source": {
+        "repository": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+      },
+      "recipe": "minilm-mean.v1",
+      "registration_state": "REGISTERED",
+      "model_id": "sha256:5cc15176b9496e3cd40ed6c45e37f505714b687e0580f25cc77c62bd3f120733",
+      "vector_space_id": "sha256:2b456ff4b75d97e8bf7a3cbb5d04024475d907a86c94d9147f817b46633d92da"
+    },
+    "receipt": {
+      "model_id": "sha256:5cc15176b9496e3cd40ed6c45e37f505714b687e0580f25cc77c62bd3f120733",
+      "vector_space_id": "sha256:2b456ff4b75d97e8bf7a3cbb5d04024475d907a86c94d9147f817b46633d92da",
+      "transformations": [
+        {
+          "max_tokens": 256,
+          "purpose": "query",
+          "query_prefix_applied": false,
+          "tokens": [
+            11
+          ],
+          "truncated": [
+            false
+          ],
+          "type": "tokenization"
+        }
+      ]
+    }
+  },
+  "bge-cls.v1": {
+    "description": {
+      "contract": {
+        "recipe": "bge-cls.v1",
+        "settings": {
+          "dimension": 384,
+          "max_input_tokens": 512,
+          "normalization": "l2",
+          "pooling": "cls",
+          "query_prefix": "Represent this sentence for searching relevant passages: "
+        },
+        "version": 2,
+        "task": "embedding",
+        "processor_assets": [
+          {
+            "path": "special_tokens_map.json",
+            "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+            "size": 125
+          },
+          {
+            "path": "tokenizer.json",
+            "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+            "size": 711396
+          }
+        ]
+      },
+      "io": {
+        "inference_method": "infer.submit",
+        "input_modalities": [
+          "text"
+        ],
+        "input_schema": {
+          "properties": {
+            "items": {
+              "maxItems": 32
+            }
+          }
+        }
+      },
+      "task": "embedding",
+      "source": {
+        "provider": "huggingface",
+        "repository": "BAAI/bge-small-en-v1.5",
+        "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+      },
+      "recipe": "bge-cls.v1",
+      "registration_state": "REGISTERED",
+      "model_id": "sha256:e323e3a36fdcdafa86d195323475029d8a89a820158bf2257929e7b7492d0e32",
+      "vector_space_id": "sha256:eba3b4968277b760a2d4f8f548fbedadd2ba761c0957eea0ccde1666cf34be2c"
+    },
+    "receipt": {
+      "model_id": "sha256:e323e3a36fdcdafa86d195323475029d8a89a820158bf2257929e7b7492d0e32",
+      "vector_space_id": "sha256:eba3b4968277b760a2d4f8f548fbedadd2ba761c0957eea0ccde1666cf34be2c",
+      "transformations": [
+        {
+          "document_prefix_applied": false,
+          "max_tokens": 512,
+          "purpose": "query",
+          "query_prefix_applied": true,
+          "tokens": [
+            19
+          ],
+          "truncated": [
+            false
+          ],
+          "type": "tokenization"
+        }
+      ]
+    }
+  }
+}

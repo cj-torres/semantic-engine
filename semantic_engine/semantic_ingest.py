@@ -100,7 +100,7 @@ def parser(prog: str = "semantic-engine") -> argparse.ArgumentParser:
         command_parser.add_argument("--url", required=command_parser is qdrant, help="loopback Qdrant HTTP(S) endpoint")
         command_parser.add_argument("--namespace", required=command_parser is qdrant, help="engine namespace on the Qdrant server")
         command_parser.add_argument("--api-key-file", type=Path, help="local file containing the Qdrant API key")
-    for registration in (register, qdrant):
+    for registration in (register, qdrant, setup):
         registration.add_argument("--model", help=f"registered inferenced model, default: {DEFAULT_MODEL}")
         registration.add_argument("--socket", type=Path, help="existing inferenced public socket")
         registration.add_argument("--tokenizer", type=Path, help="local tokenizer.json matching the model's profile")
@@ -199,12 +199,12 @@ def run(args, *, authorize_file=None, document_allowed=None) -> dict | list:
         from . import directory_client
         return directory_client.run(args, document_allowed=document_allowed)
     config = args.config.expanduser().resolve()
-    if args.command == "setup-personal":
-        return setup_personal(config, args.data_dir, args.qdrant_binary, migrate=args.migrate_collections)
     if args.command == "migrate-collections":
         return migrate_registered_collections(config, args.url, args.namespace, args.api_key_file)
-    if args.command in ("register-db", "register-qdrant"):
+    if args.command in ("register-db", "register-qdrant", "setup-personal"):
         model_settings = dict(model=args.model, socket=args.socket, tokenizer=args.tokenizer, ocr_language=args.ocr_language)
+        if args.command == "setup-personal":
+            return setup_personal(config, args.data_dir, args.qdrant_binary, migrate=args.migrate_collections, **model_settings)
         if args.command == "register-db":
             return register_database(config, args.path, use_for_documents=args.use_for_documents,
                                      use_for_collections=args.use_for_collections, **model_settings)

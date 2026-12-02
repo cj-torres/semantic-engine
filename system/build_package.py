@@ -78,7 +78,7 @@ def build_deb(output, qdrant, site_packages):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT / 'dist/ridulian-index_0.3.0_amd64.deb')
+    parser.add_argument('--output', type=Path, default=ROOT / 'dist/ridulian-index_0.3.1_amd64.deb')
     parser.add_argument('--qdrant', type=Path, default=ROOT / '.runtime/bin/qdrant')
     parser.add_argument('--site-packages', type=Path, default=Path(sysconfig.get_path('platlib')))
     args = parser.parse_args()

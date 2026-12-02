@@ -28,6 +28,7 @@ def test_existing_registration_survives_ordinary_install(tmp_path, database):
     before = config.read_bytes()
     assert invoke(config, 'setup-personal')['setup'] == 'existing'
     assert '--migrate-collections' in invoke(config, 'setup-personal', '--data-dir', tmp_path/'new', success=False)
+    assert 'register-db' in invoke(config, 'setup-personal', '--model', 'another-model', success=False)
     assert config.read_bytes() == before and not (tmp_path/'new').exists()
 
 
@@ -52,6 +53,24 @@ def test_migrate_to_personal_without_system_credentials(tmp_path, database):
         assert not protected.allows(alias)
         alias.unlink()
         assert not protected.allows_revision(alias, protected.tls_digest)
+    finally:
+        if (data/'run.json').exists():
+            stop_personal_qdrant(data)
+
+
+@pytest.mark.skipif(not os.environ.get('SEMANTIC_ENGINE_TEST_QDRANT'), reason='requires a disposable Qdrant executable')
+def test_personal_model_options_survive_repeated_setup(tmp_path):
+    config, data = tmp_path/'semantic.ini', tmp_path/'private'
+    tokenizer = tmp_path/'tokenizer.json'
+    socket = tmp_path/'inference.sock'
+    try:
+        receipt = invoke(config, 'setup-personal', '--data-dir', data, '--model', 'bge-small-en-v1.5',
+                         '--socket', socket, '--tokenizer', tokenizer,
+                         '--qdrant-binary', os.environ['SEMANTIC_ENGINE_TEST_QDRANT'])
+        assert receipt['model'] == 'bge-small-en-v1.5' and receipt['document_backend'] == 'qdrant'
+        assert invoke(config, 'setup-personal')['model'] == receipt['model']
+        settings = load_config(config)['semantic']
+        assert settings['socket'] == str(socket) and settings['tokenizer'] == str(tokenizer)
     finally:
         if (data/'run.json').exists():
             stop_personal_qdrant(data)
