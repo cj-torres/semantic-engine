@@ -1,22 +1,6 @@
 # Operating Semantic Engine
 
-## Build the Ridulian service package from source
-
-Run from this checkout on Debian-compatible amd64 Linux with Python 3.12, `dpkg-deb`, `curl` and GNU tar. Activate the environment from the README, which supplies InferenceD’s public SDK. Install the release’s native tokenizer wheel with `python -m pip install 'tokenizers==0.23.2'`. [Install the CLI](README.md#install-the-cli)
-
-The builder reads its native assets from the ignored `.runtime` directory. Fetch the two pinned inputs and verify them before packaging. [Qdrant release](https://github.com/qdrant/qdrant/releases/tag/v1.16.3) · [Harrier tokenizer and SHA-256](https://huggingface.co/microsoft/harrier-oss-v1-0.6b/blob/f9b9dc8d367d443f2479d27aa5d8d2850c0774ee/tokenizer.json)
-
-```sh
-set -e
-mkdir -p .runtime/bin .runtime/models/harrier-0.6b
-curl -fL -o .runtime/qdrant.tar.gz https://github.com/qdrant/qdrant/releases/download/v1.16.3/qdrant-x86_64-unknown-linux-gnu.tar.gz
-echo '62e42e3e0fffd609365363be85b63ec27b215b8e7ac9929cf5736c49af0416ec  .runtime/qdrant.tar.gz' | sha256sum -c -
-tar -xzf .runtime/qdrant.tar.gz -C .runtime/bin qdrant
-curl -fL -o .runtime/models/harrier-0.6b/tokenizer.json https://huggingface.co/microsoft/harrier-oss-v1-0.6b/resolve/f9b9dc8d367d443f2479d27aa5d8d2850c0774ee/tokenizer.json
-echo 'def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a  .runtime/models/harrier-0.6b/tokenizer.json' | sha256sum -c -
-python system/build_package.py
-dpkg-deb --info dist/ridulian-index_0.3.1_amd64.deb
-```
+This guide covers private Qdrant, Nemo's directory index, and migration from SQLite. For installation and a first query, start with the README. [Install Semantic Engine](README.md)
 
 ## Desktop storage
 
@@ -46,7 +30,7 @@ The service authenticates each client through its Unix socket. A worker running 
 
 ## Use BGE-small in Files
 
-Register BGE-small in each desktop account’s InferenceD as shown in the README. As an administrator, copy its verified tokenizer out of the installing account’s cache so directory workers from other accounts can read it. [Register a model](README.md#register-a-model)
+Install and start InferenceD for each desktop account that will search. Use the engine's model setup to register BGE-small in each account. Run the copy commands below from the account that downloaded BGE-small, using the same cache path as the downloader. This gives each directory worker access to the pinned tokenizer. [Start InferenceD](https://github.com/cj-torres/inferenced#install-the-service) · [Register BGE-small](README.md#register-a-model)
 
 ```sh
 cache="${HF_HUB_CACHE:-${HF_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/huggingface}/hub}"
@@ -117,3 +101,21 @@ For a folder search, the engine embeds the question through InferenceD and asks 
 For named collections, each reviewed thought has an item ID, text, tags, metadata and a vector in the collection’s bound model space. Qdrant filters tags and scores vectors. A versioned list of item IDs determines which notes belong to the visible collection. A write publishes its new list only after the note data is stored. The engine’s 16 MiB request limit applies to the list of IDs and point references. An abrupt process or connection failure while staging a write can leave unreachable points in Qdrant. They are excluded from client searches.
 
 The migration follows Qdrant’s native vector-transfer approach. It also carries the application’s collection IDs, tokenizer bindings and revisions so Sapho can continue reconciling its accepted notes by ID. [Qdrant migration project](https://github.com/qdrant/migration)
+
+## Build the Ridulian service package from source
+
+Run from this checkout on Debian-compatible amd64 Linux with Python 3.12, `dpkg-deb`, `curl` and GNU tar. Activate the environment from the README, which supplies InferenceD’s public SDK. Install the release’s native tokenizer wheel with `python -m pip install 'tokenizers==0.23.2'`. [Install the CLI](README.md#install-the-cli)
+
+Fetch Qdrant and the Harrier tokenizer into `.runtime`. Verify both downloads before building. The builder also checks the extracted Qdrant binary. [Qdrant release](https://github.com/qdrant/qdrant/releases/tag/v1.16.3) · [Harrier tokenizer and SHA-256](https://huggingface.co/microsoft/harrier-oss-v1-0.6b/blob/f9b9dc8d367d443f2479d27aa5d8d2850c0774ee/tokenizer.json)
+
+```sh
+set -e
+mkdir -p .runtime/bin .runtime/models/harrier-0.6b
+curl -fL -o .runtime/qdrant.tar.gz https://github.com/qdrant/qdrant/releases/download/v1.16.3/qdrant-x86_64-unknown-linux-gnu.tar.gz
+echo '62e42e3e0fffd609365363be85b63ec27b215b8e7ac9929cf5736c49af0416ec  .runtime/qdrant.tar.gz' | sha256sum -c -
+tar -xzf .runtime/qdrant.tar.gz -C .runtime/bin qdrant
+curl -fL -o .runtime/models/harrier-0.6b/tokenizer.json https://huggingface.co/microsoft/harrier-oss-v1-0.6b/resolve/f9b9dc8d367d443f2479d27aa5d8d2850c0774ee/tokenizer.json
+echo 'def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a  .runtime/models/harrier-0.6b/tokenizer.json' | sha256sum -c -
+python system/build_package.py
+dpkg-deb --info dist/ridulian-index_0.3.1_amd64.deb
+```

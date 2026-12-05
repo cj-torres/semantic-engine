@@ -1,6 +1,6 @@
 # Semantic Engine
 
-Semantic Engine indexes local documents and searches them by meaning. Applications can also store notes in a named collection and search them by meaning, with optional tag filters. It splits documents into passages, asks InferenceD for embeddings, and returns matching passages with their source locations. The Python library also provides a command-line interface. Each command prints JSON and exits. The older `loa-semantic` command uses the same registration.
+Semantic Engine searches local documents and named collections by meaning. It splits documents into passages, obtains embeddings from InferenceD, and returns matches with source locations. Named collections store notes and can filter queries by tag. The package installs `semantic-engine` and the compatibility command `loa-semantic`. Both use the same configuration and print JSON results.
 
 ## Where it fits
 
@@ -38,7 +38,7 @@ Semantic Engine uses the model name and verifies the tokenizer in that Hub cache
 
 ## Search your first file
 
-Return to the Semantic Engine environment. This example uses BGE-small and creates an isolated SQLite index in a temporary directory.
+Return to the Semantic Engine environment. This example creates a temporary SQLite index and searches it with BGE-small.
 
 ```sh
 demo=$(mktemp -d)
@@ -56,7 +56,7 @@ The result contains a passage from `lab.md`, its path and its locator. A documen
 
 For personal notes, `semantic-engine setup-personal --model bge-small-en-v1.5` sets up private Qdrant storage under `$XDG_DATA_HOME/semantic-engine/qdrant`, normally `~/.local/share/semantic-engine/qdrant`. It creates the credentials for that account. The standalone CLI needs a local Qdrant 1.16+ binary and OpenSSL for this command. Existing SQLite collections can be migrated and verified before switching. [Personal storage and migration](OPERATIONS.md#desktop-storage)
 
-For shared directory search, install the `ridulian-index` Debian package on a systemd-based amd64 desktop. It runs its own Qdrant and stores indexes under `/var/lib/ridulian` by default. Each query runs source checks with the requesting user’s file permissions. The administrator selects the model and tokenizer in the service configuration. Each desktop account supplies its own InferenceD registration. [Set up BGE-small for Nemo](OPERATIONS.md#use-bge-small-in-files) [Service packages](https://github.com/cj-torres/semantic-engine/releases) · [Ridulian](https://github.com/cj-torres/ridulian)
+For shared directory search in Nemo, install the `ridulian-index` Debian package on a systemd-based amd64 desktop. It runs its own Qdrant and stores indexes under `/var/lib/ridulian` by default. Each query runs source checks with the requesting user’s file permissions. The administrator selects the model and tokenizer in the service configuration. Each desktop account supplies its own InferenceD registration. [Set up BGE-small for Nemo](OPERATIONS.md#use-bge-small-in-files) [Service packages](https://github.com/cj-torres/semantic-engine/releases) · [Ridulian](https://github.com/cj-torres/ridulian)
 
 ## Development
 

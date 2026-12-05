@@ -59,15 +59,16 @@ def build_deb(output, qdrant, site_packages):
         lib = build_runtime(pkg / 'usr/lib/ridulian-index', qdrant, site_packages)
         for name in ('directory-service', 'system_qdrant.py', 'configure_storage.py'):
             shutil.copy2(SYSTEM / name, lib / name)
-        def put(source, target):
-            path = pkg / target
-            path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(SYSTEM / source, path)
-        for name in ('ridulian-index.socket', 'ridulian-index@.service', 'ridulian-qdrant.service'):
-            put(name, 'usr/lib/systemd/system/' + name)
-        for name in ('control', 'postinst', 'prerm', 'postrm', 'conffiles', 'templates', 'config'):
-            put(name, 'DEBIAN/' + name)
-        put('index.ini', 'etc/ridulian/index.ini')
+        package_files = {
+            'usr/lib/systemd/system': ('ridulian-index.socket', 'ridulian-index@.service', 'ridulian-qdrant.service'),
+            'DEBIAN': ('control', 'postinst', 'prerm', 'postrm', 'conffiles', 'templates', 'config'),
+            'etc/ridulian': ('index.ini',),
+        }
+        for folder, names in package_files.items():
+            destination = pkg / folder
+            destination.mkdir(parents=True, exist_ok=True)
+            for name in names:
+                shutil.copy2(SYSTEM / name, destination / name)
         # Build umask must not affect the installed interpreter, modules or native assets.
         pkg.chmod(0o755)
         for entry in pkg.rglob('*'):
